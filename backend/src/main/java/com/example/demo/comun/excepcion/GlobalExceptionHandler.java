@@ -12,6 +12,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
@@ -41,6 +42,27 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(EmailYaRegistradoException.class)
     public ResponseEntity<ErrorApi> emailDuplicado(EmailYaRegistradoException ex) {
         return responder(HttpStatus.CONFLICT, "Conflicto", ex.getMessage(), null);
+    }
+
+    @ExceptionHandler(ConflictoException.class)
+    public ResponseEntity<ErrorApi> conflicto(ConflictoException ex) {
+        return responder(HttpStatus.CONFLICT, "Conflicto", ex.getMessage(), null);
+    }
+
+    @ExceptionHandler(NoEncontradoException.class)
+    public ResponseEntity<ErrorApi> noEncontrado(NoEncontradoException ex) {
+        return responder(HttpStatus.NOT_FOUND, "No encontrado", ex.getMessage(), null);
+    }
+
+    @ExceptionHandler(PeticionInvalidaException.class)
+    public ResponseEntity<ErrorApi> peticionInvalida(PeticionInvalidaException ex) {
+        return responder(HttpStatus.BAD_REQUEST, "Petición inválida", ex.getMessage(), null);
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorApi> tipoIncorrecto(MethodArgumentTypeMismatchException ex) {
+        return responder(HttpStatus.BAD_REQUEST, "Petición inválida",
+                "El parámetro '" + ex.getName() + "' tiene un valor inválido", null);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
