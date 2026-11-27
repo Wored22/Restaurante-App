@@ -71,6 +71,7 @@ export function RegistroView({ onIrAVista, onAlerta }: RegistroViewProps) {
     } catch (error) {
       const mensaje =
         error instanceof ApiError ? error.message : 'No se pudo completar el registro.';
+      toast.error(mensaje);
       onAlerta({ texto: mensaje, tipo: 'error' });
     }
   };

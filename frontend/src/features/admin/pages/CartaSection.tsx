@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pause, Pencil, Play, Plus, Search, Trash2, Utensils } from 'lucide-react';
 import { toast } from 'sonner';
-import { Badge, Button, Card, DishCard, SectionHeader, StatCard } from '@/components';
+import { Alert, Badge, Button, Card, DishCard, SectionHeader, StatCard } from '@/components';
 import {
   useCategoriasAdmin,
   useEliminarProducto,
@@ -19,7 +19,7 @@ interface CartaSectionProps {
 
 export function CartaSection({ onNuevoProducto, onEditarProducto }: CartaSectionProps) {
   const { data: categorias = [] } = useCategoriasAdmin();
-  const { data: paginaProductos, isLoading } = useProductosAdmin();
+  const { data: paginaProductos, isLoading, isError, error, refetch } = useProductosAdmin();
   const toggleMutation = useToggleProductoDisponibilidad();
   const eliminarMutation = useEliminarProducto();
 
@@ -126,6 +126,21 @@ export function CartaSection({ onNuevoProducto, onEditarProducto }: CartaSection
 
       {isLoading ? (
         <Card className="text-muted-foreground">Cargando platos...</Card>
+      ) : isError ? (
+        <Card className="space-y-3">
+          <Alert variant="error">
+            {error instanceof Error ? error.message : 'No se pudieron cargar los productos.'}
+          </Alert>
+          <Button variant="secondary" size="sm" onClick={() => refetch()}>
+            Reintentar
+          </Button>
+        </Card>
+      ) : filtrados.length === 0 ? (
+        <Card className="text-muted-foreground">
+          {productos.length === 0
+            ? 'Aún no tienes platos registrados en tu carta.'
+            : 'No se encontraron platos con los filtros actuales.'}
+        </Card>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
           {filtrados.map((prod, idx) => (

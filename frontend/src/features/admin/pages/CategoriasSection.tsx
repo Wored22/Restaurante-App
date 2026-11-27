@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { ArrowUpDown, Ban, Pencil, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button, Card, Input, SectionHeader, Textarea } from '@/components';
+import { Alert, Button, Card, Input, SectionHeader, Textarea } from '@/components';
 import {
   useCategoriasAdmin,
   useEliminarCategoria,
@@ -12,7 +12,7 @@ import type { CategoriaResponse } from '@/features/admin/types/admin.types';
 import { ApiError } from '@/lib/schemas';
 
 export function CategoriasSection() {
-  const { data: categorias = [], isLoading } = useCategoriasAdmin();
+  const { data: categorias = [], isLoading, isError, error, refetch } = useCategoriasAdmin();
   const guardarMutation = useGuardarCategoria();
   const toggleMutation = useToggleCategoria();
   const eliminarMutation = useEliminarCategoria();
@@ -78,6 +78,19 @@ export function CategoriasSection() {
         <div className="flex flex-col gap-3 min-w-0">
           {isLoading ? (
             <Card className="text-muted-foreground">Cargando categorías...</Card>
+          ) : isError ? (
+            <Card className="space-y-3">
+              <Alert variant="error">
+                {error instanceof Error ? error.message : 'No se pudieron cargar las categorías.'}
+              </Alert>
+              <Button variant="secondary" size="sm" onClick={() => refetch()}>
+                Reintentar
+              </Button>
+            </Card>
+          ) : categorias.length === 0 ? (
+            <Card className="text-muted-foreground">
+              No hay categorías registradas aún. Crea tu primera categoría usando el formulario.
+            </Card>
           ) : (
             categorias.map((cat) => (
               <Card key={cat.id} className="p-4 flex justify-between items-center gap-4">

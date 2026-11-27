@@ -10,7 +10,7 @@ import {
   User,
   UtensilsCrossed,
 } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { BrandLogo, HttpErrorView, ThemeToggle } from '@/components';
 import { CartaSection } from '@/features/admin/pages/CartaSection';
 import { CategoriasSection } from '@/features/admin/pages/CategoriasSection';
@@ -20,7 +20,7 @@ import { ProductoFormSection } from '@/features/admin/pages/ProductoFormSection'
 import type { ProductoResponse, SeccionAdmin } from '@/features/admin/types/admin.types';
 import { useUsuarioActual } from '@/features/auth';
 import { ApiError } from '@/lib/schemas';
-import { limpiarToken } from '@/lib/session';
+import { limpiarToken, obtenerToken } from '@/lib/session';
 
 interface NavItem {
   id: SeccionAdmin;
@@ -39,19 +39,61 @@ const NAV_ITEMS: readonly NavItem[] = [
 export function AdminPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { data: usuario, isError, error } = useUsuarioActual();
+  const tieneToken = Boolean(obtenerToken());
+  const { data: usuario, isLoading, isError, error, refetch } = useUsuarioActual();
 
   const [seccion, setSeccion] = useState<SeccionAdmin>('cuenta');
   const [productoEditar, setProductoEditar] = useState<ProductoResponse | null>(null);
 
-  if (isError && error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+  if (!tieneToken) {
+    return <Navigate to="/" replace />;
+  }
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-surface-alt text-foreground grid place-items-center p-6">
+        <div className="text-sm text-muted-foreground">Verificando sesión y permisos...</div>
+      </div>
+    );
+  }
+
+  if (isError) {
+    if (error instanceof ApiError && error.status === 401) {
+      limpiarToken();
+      return <Navigate to="/" replace />;
+    }
+    const statusCode = error instanceof ApiError ? error.status : 500;
     return (
       <HttpErrorView
-        statusCode={403}
-        message="Tu sesión expiró o no tienes permisos para acceder al panel de restaurante."
+        statusCode={statusCode === 400 || statusCode === 403 || statusCode === 404 ? statusCode : 500}
+        message={
+          statusCode === 403
+            ? 'No tienes permisos para acceder al panel de restaurante.'
+            : error instanceof Error
+              ? error.message
+              : undefined
+        }
+        onRetry={statusCode >= 500 ? () => refetch() : undefined}
       />
     );
   }
+
+  const tieneAccesoAdmin =
+    Boolean(usuario) &&
+    (usuario!.roles.includes('RESTAURANTE') || usuario!.roles.includes('ADMIN'));
+
+  if (!tieneAccesoAdmin) {
+    return (
+      <HttpErrorView
+        statusCode={403}
+        message="Tu cuenta no tiene permisos para acceder al panel de restaurante."
+      />
+    );
+  }
+
+  const rutaCliente = usuario?.restauranteId
+    ? `/cliente?restauranteId=${usuario.restauranteId}`
+    : '/cliente';
 
   const abrirNuevoProducto = () => {
     setProductoEditar(null);
@@ -76,15 +118,15 @@ export function AdminPage() {
 
         <div className="flex items-center gap-3">
           <Link
-            to="/cliente"
+            to={rutaCliente}
             className="text-xs text-primary font-semibold no-underline hover:underline"
           >
             Vista Cliente →
           </Link>
           <ThemeToggle />
           <div className="text-right leading-tight hidden sm:block">
-            <strong className="text-sm block">{usuario?.nombre ?? 'Admin'}</strong>
-            <span className="text-xs text-muted-foreground">TID: {usuario?.id ?? 23545}</span>
+            <strong className="text-sm block">{usuario?.nombre}</strong>
+            <span className="text-xs text-muted-foreground">ID: {usuario?.id}</span>
           </div>
           <div
             className="w-9 h-9 rounded-full bg-info-soft text-info-soft-fg grid place-items-center font-bold"

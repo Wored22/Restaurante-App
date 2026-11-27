@@ -38,7 +38,10 @@ export function LoginView({ onIrAVista, onAlerta }: LoginViewProps) {
       navigate(esSoloCliente ? '/cliente' : '/admin');
     } catch (error) {
       const mensaje =
-        error instanceof ApiError ? error.message : 'Correo o contraseña incorrectos.';
+        error instanceof ApiError
+          ? error.message
+          : 'No se pudo conectar con el servidor. Verifica que el backend esté activo.';
+      toast.error(mensaje);
       onAlerta({ texto: mensaje, tipo: 'error' });
     }
   };

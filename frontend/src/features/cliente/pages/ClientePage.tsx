@@ -43,15 +43,23 @@ export function ClientePage() {
   const montoCarrito = carrito.reduce((acc, item) => acc + item.precio * item.cantidad, 0);
   const ultimoPedido = pedidos[0] ?? null;
 
-  if (isError && error instanceof ApiError && error.status === 404) {
-    return (
-      <HttpErrorView
-        statusCode={404}
-        title="Restaurante no encontrado"
-        message="La carta solicitada no existe o el restaurante no está disponible."
-        onRetry={() => refetch()}
-      />
-    );
+  if (isError && error instanceof ApiError) {
+    if (error.status === 400 || error.status === 403 || error.status === 404 || error.status >= 500) {
+      const statusCode =
+        error.status === 400 || error.status === 403 || error.status === 404 ? error.status : 500;
+      return (
+        <HttpErrorView
+          statusCode={statusCode}
+          title={statusCode === 404 ? 'Restaurante no encontrado' : undefined}
+          message={
+            statusCode === 404
+              ? 'La carta solicitada no existe o el restaurante no está disponible.'
+              : error.message
+          }
+          onRetry={() => refetch()}
+        />
+      );
+    }
   }
 
   const setFiltroCategoria = (valor: string) => {

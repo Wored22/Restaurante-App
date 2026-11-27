@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import {
+  Alert,
   Button,
   Card,
   ImageDropzone,
@@ -15,7 +16,7 @@ import { IMAGEN_RESTAURANTE_REFERENCIA } from '@/lib/env';
 import { ApiError } from '@/lib/schemas';
 
 export function CuentaSection() {
-  const { data: restaurante, isLoading } = useMiRestaurante();
+  const { data: restaurante, isLoading, isError, error, refetch } = useMiRestaurante();
   const actualizarMutation = useActualizarMiRestaurante();
 
   const [rol, setRol] = useState('Administrador');
@@ -24,10 +25,7 @@ export function CuentaSection() {
   const [direccionDraft, setDireccionDraft] = useState<string | null>(null);
   const [telefonoDraft, setTelefonoDraft] = useState<string | null>(null);
   const [ciudad, setCiudad] = useState('');
-  const [imagenes, setImagenes] = useState<ImageUploadItem[]>([
-    { nombre: 'Image 01. Png', url: IMAGEN_RESTAURANTE_REFERENCIA[0], progreso: 100 },
-    { nombre: 'Image 02. Png', url: IMAGEN_RESTAURANTE_REFERENCIA[1], progreso: 50 },
-  ]);
+  const [imagenes, setImagenes] = useState<ImageUploadItem[]>([]);
 
   const nombre = nombreDraft ?? restaurante?.nombre ?? '';
   const direccion = direccionDraft ?? restaurante?.direccion ?? '';
@@ -57,6 +55,22 @@ export function CuentaSection() {
       <section>
         <SectionHeader title="MI CUENTA" />
         <Card className="text-muted-foreground">Cargando información del restaurante...</Card>
+      </section>
+    );
+  }
+
+  if (isError || !restaurante) {
+    return (
+      <section>
+        <SectionHeader title="MI CUENTA" />
+        <Alert variant="error" className="mb-4">
+          {error instanceof Error
+            ? error.message
+            : 'No se pudo cargar la información del restaurante.'}
+        </Alert>
+        <Button variant="secondary" onClick={() => refetch()}>
+          Reintentar
+        </Button>
       </section>
     );
   }

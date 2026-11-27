@@ -27,7 +27,8 @@ export function ProductoFormSection({
   productoEditar,
   onVolverACarta,
 }: ProductoFormSectionProps) {
-  const { data: categorias = [] } = useCategoriasAdmin();
+  const { data: categorias = [], isLoading: cargandoCategorias, isError: errorCategorias } =
+    useCategoriasAdmin();
   const guardarMutation = useGuardarProducto();
 
   const [nombre, setNombre] = useState(productoEditar?.nombre ?? '');
@@ -38,9 +39,7 @@ export function ProductoFormSection({
   const [categoriaSeleccionada, setCategoriaSeleccionada] = useState<number | null>(
     productoEditar?.categoriaId ?? null,
   );
-  const [imagenes, setImagenes] = useState<ImageUploadItem[]>([
-    { nombre: 'Image 03. Png', url: IMAGENES_REFERENCIA[0], progreso: 100 },
-  ]);
+  const [imagenes, setImagenes] = useState<ImageUploadItem[]>([]);
 
   const categoriaId = categoriaSeleccionada ?? categorias[0]?.id ?? 0;
   const categoriaNombre = categorias.find((c) => c.id === categoriaId)?.nombre ?? 'Entrantes';
@@ -129,8 +128,14 @@ export function ProductoFormSection({
             label="Categoría"
             value={categoriaId}
             onChange={(e) => setCategoriaSeleccionada(Number(e.target.value))}
+            disabled={cargandoCategorias || errorCategorias || categorias.length === 0}
             required
           >
+            {cargandoCategorias && <option value={0}>Cargando categorías...</option>}
+            {errorCategorias && <option value={0}>Error al cargar categorías</option>}
+            {!cargandoCategorias && !errorCategorias && categorias.length === 0 && (
+              <option value={0}>Sin categorías disponibles</option>
+            )}
             {categorias.map((cat) => (
               <option key={cat.id} value={cat.id}>
                 {cat.nombre}

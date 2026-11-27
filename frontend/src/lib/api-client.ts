@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { API_BASE_URL } from '@/lib/env';
 import { ApiError, errorApiSchema } from '@/lib/schemas';
-import { obtenerToken } from '@/lib/session';
+import { limpiarToken, obtenerToken } from '@/lib/session';
 
 interface RequestOptions<T> {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -30,14 +30,21 @@ export async function apiRequest<T>(path: string, options: RequestOptions<T> = {
   });
 
   if (!response.ok) {
+    if (response.status === 401 && auth) {
+      limpiarToken();
+    }
+
     let mensaje = `Error ${response.status} al comunicarse con el servidor.`;
     let detalles: Record<string, string> | null = null;
     try {
-      const json: unknown = await response.json();
-      const parsedError = errorApiSchema.safeParse(json);
-      if (parsedError.success) {
-        mensaje = parsedError.data.mensaje;
-        detalles = parsedError.data.detalles ?? null;
+      const rawError = await response.text();
+      if (rawError.trim().length > 0) {
+        const json: unknown = JSON.parse(rawError);
+        const parsedError = errorApiSchema.safeParse(json);
+        if (parsedError.success) {
+          mensaje = parsedError.data.mensaje;
+          detalles = parsedError.data.detalles ?? null;
+        }
       }
     } catch {
       // Sin cuerpo JSON válido.
@@ -49,7 +56,21 @@ export async function apiRequest<T>(path: string, options: RequestOptions<T> = {
     return undefined as T;
   }
 
-  const data: unknown = await response.json();
+  const rawText = await response.text();
+  if (rawText.trim().length === 0) {
+    if (!schema) {
+      return undefined as T;
+    }
+    throw new ApiError(500, 'El servidor devolvió una respuesta vacía inesperada.');
+  }
+
+  let data: unknown;
+  try {
+    data = JSON.parse(rawText);
+  } catch {
+    throw new ApiError(500, 'La respuesta del servidor no es un JSON válido.');
+  }
+
   if (!schema) {
     return data as T;
   }
