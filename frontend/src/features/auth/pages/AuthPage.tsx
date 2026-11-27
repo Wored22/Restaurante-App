@@ -55,7 +55,7 @@ export function AuthPage() {
       {esPrincipal ? (
         <div className="hidden lg:flex relative [background:var(--gradient-panel)] m-6 rounded-2xl flex-col justify-center items-center p-8 overflow-hidden min-w-0">
           <Link
-            to="/cliente"
+            to="/menu"
             className="absolute top-6 text-white font-medium text-sm inline-flex items-center gap-1.5 hover:underline"
           >
             <Headphones className="w-4 h-4" />
@@ -73,7 +73,7 @@ export function AuthPage() {
               variant="primary"
               size="pill"
               className="bg-accent text-accent-foreground hover:opacity-90"
-              onClick={() => navigate('/cliente')}
+              onClick={() => navigate('/menu')}
             >
               Explorar Carta
             </Button>

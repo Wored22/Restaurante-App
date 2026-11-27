@@ -10,7 +10,7 @@ import {
   User,
   UtensilsCrossed,
 } from 'lucide-react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { BrandLogo, HttpErrorView, ThemeToggle } from '@/components';
 import { CartaSection } from '@/features/admin/pages/CartaSection';
 import { CategoriasSection } from '@/features/admin/pages/CategoriasSection';
@@ -24,25 +24,35 @@ import { limpiarToken, obtenerToken } from '@/lib/session';
 
 interface NavItem {
   id: SeccionAdmin;
+  path: string;
   label: string;
   icon: ReactNode;
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
-  { id: 'cuenta', label: 'Mi Cuenta', icon: <Briefcase className="w-4 h-4" /> },
-  { id: 'categorias', label: 'Gestión de Categorías', icon: <ClipboardList className="w-4 h-4" /> },
-  { id: 'carta', label: 'Carta / Productos', icon: <LayoutGrid className="w-4 h-4" /> },
-  { id: 'anadir', label: 'Añadir / Editar Producto', icon: <Plus className="w-4 h-4" /> },
-  { id: 'pedidos', label: 'Pedidos Entrantes', icon: <Bell className="w-4 h-4" /> },
+  { id: 'cuenta', path: '/admin/mi-restaurante', label: 'Mi Cuenta', icon: <Briefcase className="w-4 h-4" /> },
+  { id: 'categorias', path: '/admin/categorias', label: 'Gestión de Categorías', icon: <ClipboardList className="w-4 h-4" /> },
+  { id: 'carta', path: '/admin/productos', label: 'Carta / Productos', icon: <LayoutGrid className="w-4 h-4" /> },
+  { id: 'anadir', path: '/admin/productos/nuevo', label: 'Añadir / Editar Producto', icon: <Plus className="w-4 h-4" /> },
+  { id: 'pedidos', path: '/admin/pedidos', label: 'Pedidos Entrantes', icon: <Bell className="w-4 h-4" /> },
 ];
+
+function resolverSeccion(pathname: string): SeccionAdmin | null {
+  if (pathname === '/admin/mi-restaurante') return 'cuenta';
+  if (pathname === '/admin/categorias') return 'categorias';
+  if (pathname === '/admin/productos') return 'carta';
+  if (pathname === '/admin/productos/nuevo' || pathname === '/admin/productos/editar') return 'anadir';
+  if (pathname === '/admin/pedidos') return 'pedidos';
+  return null;
+}
 
 export function AdminPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const queryClient = useQueryClient();
   const tieneToken = Boolean(obtenerToken());
   const { data: usuario, isLoading, isError, error, refetch } = useUsuarioActual();
 
-  const [seccion, setSeccion] = useState<SeccionAdmin>('cuenta');
   const [productoEditar, setProductoEditar] = useState<ProductoResponse | null>(null);
 
   if (!tieneToken) {
@@ -91,18 +101,23 @@ export function AdminPage() {
     );
   }
 
-  const rutaCliente = usuario?.restauranteId
-    ? `/cliente?restauranteId=${usuario.restauranteId}`
-    : '/cliente';
+  if (location.pathname === '/admin' || location.pathname === '/admin/') {
+    return <Navigate to="/admin/mi-restaurante" replace />;
+  }
+
+  const seccion = resolverSeccion(location.pathname);
+  if (!seccion) {
+    return <HttpErrorView statusCode={404} />;
+  }
 
   const abrirNuevoProducto = () => {
     setProductoEditar(null);
-    setSeccion('anadir');
+    navigate('/admin/productos/nuevo');
   };
 
   const abrirEditarProducto = (producto: ProductoResponse) => {
     setProductoEditar(producto);
-    setSeccion('anadir');
+    navigate('/admin/productos/editar');
   };
 
   const cerrarSesion = () => {
@@ -114,11 +129,11 @@ export function AdminPage() {
   return (
     <div className="min-h-screen bg-surface-alt text-foreground">
       <header className="bg-card h-16 px-6 flex justify-between items-center border-b border-border sticky top-0 z-50 gap-3">
-        <BrandLogo to="/admin" compact />
+        <BrandLogo to="/admin/mi-restaurante" compact />
 
         <div className="flex items-center gap-3">
           <Link
-            to={rutaCliente}
+            to="/menu"
             className="text-xs text-primary font-semibold no-underline hover:underline"
           >
             Vista Cliente →
@@ -151,7 +166,7 @@ export function AdminPage() {
                   title={item.label}
                   aria-label={item.label}
                   onClick={() =>
-                    item.id === 'anadir' ? abrirNuevoProducto() : setSeccion(item.id)
+                    item.id === 'anadir' ? abrirNuevoProducto() : navigate(item.path)
                   }
                   className={`w-10 h-10 rounded-xl grid place-items-center text-white transition cursor-pointer ${
                     seccion === item.id ? 'bg-white/35 shadow-sm' : 'hover:bg-white/20'
@@ -185,7 +200,7 @@ export function AdminPage() {
             <ProductoFormSection
               key={productoEditar?.id ?? 'nuevo'}
               productoEditar={productoEditar}
-              onVolverACarta={() => setSeccion('carta')}
+              onVolverACarta={() => navigate('/admin/productos')}
             />
           )}
           {seccion === 'categorias' && <CategoriasSection />}

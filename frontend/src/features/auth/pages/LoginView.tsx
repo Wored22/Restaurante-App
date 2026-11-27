@@ -35,7 +35,7 @@ export function LoginView({ onIrAVista, onAlerta }: LoginViewProps) {
         usuario.roles.includes('CLIENTE') &&
         !usuario.roles.includes('RESTAURANTE') &&
         !usuario.roles.includes('ADMIN');
-      navigate(esSoloCliente ? '/cliente' : '/admin');
+      navigate(esSoloCliente ? '/menu' : '/admin/mi-restaurante');
     } catch (error) {
       const mensaje =
         error instanceof ApiError

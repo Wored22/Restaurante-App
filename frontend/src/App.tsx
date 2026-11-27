@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import { ErrorBoundary, HttpErrorView } from '@/components';
 import { useTheme } from '@/lib/theme';
@@ -40,8 +40,9 @@ export function App() {
           >
             <Routes>
               <Route path="/" element={<AuthPage />} />
-              <Route path="/cliente" element={<ClientePage />} />
-              <Route path="/admin" element={<AdminPage />} />
+              <Route path="/menu" element={<ClientePage />} />
+              <Route path="/cliente" element={<Navigate to="/menu" replace />} />
+              <Route path="/admin/*" element={<AdminPage />} />
               <Route path="/error/400" element={<HttpErrorView statusCode={400} />} />
               <Route path="/error/403" element={<HttpErrorView statusCode={403} />} />
               <Route path="/error/404" element={<HttpErrorView statusCode={404} />} />

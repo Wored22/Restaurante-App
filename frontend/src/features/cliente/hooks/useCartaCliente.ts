@@ -1,8 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
+import { useUsuarioActual } from '@/features/auth';
 import { obtenerCartaPublicaApi } from '@/features/cliente/api/carta.api';
+import { DEFAULT_RESTAURANTE_ID } from '@/lib/env';
 import { ApiError } from '@/lib/schemas';
 
-export function useCartaPublica(restauranteId: number) {
+export function useCartaPublica() {
+  const { data: usuario } = useUsuarioActual();
+  const restauranteId = usuario?.restauranteId ?? DEFAULT_RESTAURANTE_ID;
+
   return useQuery({
     queryKey: ['carta-publica', restauranteId],
     queryFn: () => obtenerCartaPublicaApi(restauranteId),

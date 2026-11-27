@@ -49,7 +49,7 @@ export function RegistroView({ onIrAVista, onAlerta }: RegistroViewProps) {
         }
         await registroCliente.mutateAsync(parsed.data);
         toast.success('Cuenta creada correctamente.');
-        navigate('/cliente');
+        navigate('/menu');
         return;
       }
 
@@ -67,7 +67,7 @@ export function RegistroView({ onIrAVista, onAlerta }: RegistroViewProps) {
       }
       await registroRestaurante.mutateAsync(parsed.data);
       toast.success('Restaurante registrado correctamente.');
-      navigate('/admin');
+      navigate('/admin/mi-restaurante');
     } catch (error) {
       const mensaje =
         error instanceof ApiError ? error.message : 'No se pudo completar el registro.';

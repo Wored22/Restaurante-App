@@ -34,13 +34,10 @@ export function ClientePage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
-  const restauranteIdParam = Number(searchParams.get('restauranteId'));
-  const restauranteId =
-    Number.isFinite(restauranteIdParam) && restauranteIdParam > 0 ? restauranteIdParam : 1;
   const categoriaFiltro = searchParams.get('categoria') ?? 'todos';
 
   const { data: usuario } = useUsuarioActual();
-  const { data: carta, isLoading, isError, error, refetch } = useCartaPublica(restauranteId);
+  const { data: carta, isLoading, isError, error, refetch } = useCartaPublica();
   const pedidos = usePedidosSesion();
   const [carrito, setCarrito] = useState<ItemPedido[]>([]);
   const [modalAbierto, setModalAbierto] = useState(false);
@@ -132,7 +129,7 @@ export function ClientePage() {
             id: 'panel-admin',
             label: 'Ir al Panel Administrativo',
             icon: <LayoutDashboard className="w-4 h-4" />,
-            onClick: () => navigate('/admin'),
+            onClick: () => navigate('/admin/mi-restaurante'),
           },
         ]
       : []),
@@ -152,7 +149,7 @@ export function ClientePage() {
   return (
     <div className="min-h-screen bg-surface text-foreground">
       <header className="bg-card px-6 py-3.5 border-b border-border flex justify-between items-center sticky top-0 z-40 gap-3">
-        <BrandLogo to="/cliente" compact />
+        <BrandLogo to="/menu" compact />
 
         <div className="flex gap-2.5 items-center">
           <ThemeToggle />
