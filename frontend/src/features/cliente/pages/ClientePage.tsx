@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { LayoutDashboard, LogOut, Plus, ShoppingCart, User } from 'lucide-react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
   Badge,
@@ -33,8 +33,7 @@ import { limpiarToken } from '@/lib/session';
 export function ClientePage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const categoriaFiltro = searchParams.get('categoria') ?? 'todos';
+  const [categoriaFiltro, setCategoriaFiltro] = useState('todos');
 
   const { data: usuario } = useUsuarioActual();
   const { data: carta, isLoading, isError, error, refetch } = useCartaPublica();
@@ -77,13 +76,7 @@ export function ClientePage() {
   }
 
   const setFiltroCategoria = (valor: string) => {
-    const next = new URLSearchParams(searchParams);
-    if (valor === 'todos') {
-      next.delete('categoria');
-    } else {
-      next.set('categoria', valor);
-    }
-    setSearchParams(next, { replace: true });
+    setCategoriaFiltro(valor);
   };
 
   const agregarAlCarrito = (producto: ProductoCarta) => {
