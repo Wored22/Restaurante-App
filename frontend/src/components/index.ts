@@ -4,6 +4,7 @@ export { BrandLogo } from './BrandLogo';
 export { Button } from './Button';
 export { Card } from './Card';
 export { DishCard } from './DishCard';
+export { Dropdown, type DropdownOption } from './Dropdown';
 export { ErrorBoundary } from './ErrorBoundary';
 export { HttpErrorView, type HttpErrorCode } from './HttpErrorView';
 export { ImageDropzone, type ImageUploadItem } from './ImageDropzone';

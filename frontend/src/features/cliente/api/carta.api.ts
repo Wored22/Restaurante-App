@@ -5,6 +5,5 @@ export function obtenerCartaPublicaApi(restauranteId: number): Promise<CartaResp
   return apiRequest(`/restaurantes/${restauranteId}/carta`, {
     method: 'GET',
     schema: cartaResponseSchema,
-    auth: false,
   });
 }
