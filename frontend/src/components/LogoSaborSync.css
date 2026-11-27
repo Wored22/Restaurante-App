@@ -1,0 +1,22 @@
+.logo-sabor {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.55rem;
+  font-weight: 800;
+  text-decoration: none;
+  user-select: none;
+}
+
+.logo-sabor--compact {
+  gap: 8px;
+  font-size: 1.4rem;
+}
+
+.logo-sabor__sabor {
+  color: var(--color-accent);
+}
+
+.logo-sabor__sync {
+  color: var(--color-primary-vivid);
+}

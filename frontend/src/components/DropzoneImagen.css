@@ -1,0 +1,110 @@
+.dropzone-box {
+  border: 1.5px dashed var(--color-info-border);
+  background: var(--color-info-bg);
+  border-radius: 8px;
+  padding: 1.2rem;
+  text-align: center;
+  margin-bottom: 0.6rem;
+}
+
+.dropzone-box__icon {
+  font-size: 1.6rem;
+  color: var(--color-info);
+}
+
+.dropzone-box__hint {
+  font-size: 0.82rem;
+  color: var(--color-muted-foreground);
+}
+
+.dropzone-box__input {
+  margin-top: 0.5rem;
+}
+
+.btn-cargar-img {
+  background: var(--color-info);
+  color: var(--color-on-primary);
+  border: none;
+  padding: 0.45rem 1rem;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 0.4rem;
+}
+
+.dropzone-small {
+  color: var(--color-muted-foreground);
+  font-size: 0.78rem;
+}
+
+.lista-archivos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.archivo-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border: 1px solid var(--color-border-neutral);
+  border-radius: 8px;
+  padding: 0.45rem 0.7rem;
+  background: var(--color-surface-subtle);
+}
+
+.archivo-item__thumb {
+  width: 36px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.archivo-item__meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.archivo-item__name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.archivo-item__status {
+  font-size: 0.72rem;
+  color: var(--color-muted-foreground);
+}
+
+.progreso-barra {
+  flex: 1;
+  height: 5px;
+  background: var(--color-border-neutral);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 0.25rem;
+}
+
+.progreso-fill {
+  height: 100%;
+  background: var(--color-primary-admin);
+  border-radius: 999px;
+}
+
+.archivo-item__delete {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid var(--color-border-neutral);
+  background: var(--color-background);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
