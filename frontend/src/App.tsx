@@ -1,7 +1,9 @@
 import { lazy, Suspense } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { ErrorBoundary } from '@/components';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { Toaster } from 'sonner';
+import { ErrorBoundary, HttpErrorView } from '@/components';
+import { useTheme } from '@/lib/theme';
 
 const AuthPage = lazy(() =>
   import('@/features/auth').then((mod) => ({ default: mod.AuthPage })),
@@ -23,19 +25,32 @@ const queryClient = new QueryClient({
 });
 
 export function App() {
+  const { theme } = useTheme();
+
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
-          <Suspense fallback={<div style={{ padding: '2rem' }}>Cargando...</div>}>
+          <Suspense
+            fallback={
+              <div className="min-h-screen bg-background text-muted-foreground grid place-items-center">
+                Cargando...
+              </div>
+            }
+          >
             <Routes>
               <Route path="/" element={<AuthPage />} />
               <Route path="/cliente" element={<ClientePage />} />
               <Route path="/admin" element={<AdminPage />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
+              <Route path="/error/400" element={<HttpErrorView statusCode={400} />} />
+              <Route path="/error/403" element={<HttpErrorView statusCode={403} />} />
+              <Route path="/error/404" element={<HttpErrorView statusCode={404} />} />
+              <Route path="/error/500" element={<HttpErrorView statusCode={500} />} />
+              <Route path="*" element={<HttpErrorView statusCode={404} />} />
             </Routes>
           </Suspense>
         </BrowserRouter>
+        <Toaster theme={theme} richColors position="bottom-right" />
       </QueryClientProvider>
     </ErrorBoundary>
   );

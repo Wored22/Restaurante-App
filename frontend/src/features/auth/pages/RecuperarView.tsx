@@ -1,9 +1,10 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { PasswordInput } from '@/components';
+import { ChevronLeft } from 'lucide-react';
+import { Button, Input, PasswordInput } from '@/components';
 import { useCountdown } from '@/features/auth/hooks/useAuth';
 import type { AlertaAuth, VistaAuth } from '@/features/auth/types/auth.types';
 
-interface RecuperarFlowProps {
+interface RecuperarViewProps {
   vista: 'recuperar-1' | 'recuperar-2' | 'recuperar-3';
   onIrAVista: (vista: VistaAuth) => void;
   onAlerta: (alerta: AlertaAuth | null) => void;
@@ -12,12 +13,12 @@ interface RecuperarFlowProps {
 
 const OTP_INDICES = [0, 1, 2, 3, 4, 5] as const;
 
-export function RecuperarFlow({
+export function RecuperarView({
   vista,
   onIrAVista,
   onAlerta,
   onCompletado,
-}: RecuperarFlowProps) {
+}: RecuperarViewProps) {
   const [correo, setCorreo] = useState('');
   const [otp, setOtp] = useState<string[]>(['', '', '', '', '', '']);
   const [nuevaPass, setNuevaPass] = useState('');
@@ -62,9 +63,7 @@ export function RecuperarFlow({
       onAlerta({ texto: 'Las contraseñas no coinciden.', tipo: 'error' });
       return;
     }
-    onCompletado(
-      'Contraseña actualizada correctamente. Ya puedes iniciar sesión.',
-    );
+    onCompletado('Contraseña actualizada correctamente. Ya puedes iniciar sesión.');
   };
 
   const handleSocial = (proveedor: string) => {
@@ -76,54 +75,64 @@ export function RecuperarFlow({
 
   if (vista === 'recuperar-1') {
     return (
-      <div id="paso-rec-1">
-        <button type="button" className="volver-btn" onClick={() => onIrAVista('login')}>
-          ‹ Volver al login
+      <div>
+        <button
+          type="button"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-foreground mb-3 cursor-pointer hover:text-primary"
+          onClick={() => onIrAVista('login')}
+        >
+          <ChevronLeft className="w-4 h-4" />
+          Volver al login
         </button>
-        <h1 className="titulo-auth">Recuperar contraseña</h1>
-        <p className="subtitulo-auth">Ingresa tu correo electrónico.</p>
+        <h1 className="text-3xl font-bold text-foreground mb-1.5">Recuperar contraseña</h1>
+        <p className="text-sm text-muted-foreground mb-6">Ingresa tu correo electrónico.</p>
 
         <form onSubmit={handleEnviarCorreo}>
-          <div className="campo">
-            <label htmlFor="recEmail">E-mail</label>
-            <div className="input-box">
-              <input
-                type="email"
-                id="recEmail"
-                value={correo}
-                onChange={(e) => setCorreo(e.target.value)}
-                placeholder="tu@correo.com"
-                required
-              />
-            </div>
-          </div>
-          <button type="submit" className="btn-gradiente-auth">
+          <Input
+            id="recEmail"
+            type="email"
+            label="E-mail"
+            value={correo}
+            onChange={(e) => setCorreo(e.target.value)}
+            placeholder="tu@correo.com"
+            required
+          />
+          <Button type="submit" variant="gradient" size="pill" fullWidth>
             Enviar
-          </button>
+          </Button>
         </form>
 
-        <div className="divisor" />
-        <button type="button" className="btn-social" onClick={() => handleSocial('Google')}>
-          <strong className="btn-social__google">G</strong> Continuar con Google
-        </button>
-        <button type="button" className="btn-social" onClick={() => handleSocial('Facebook')}>
-          <strong className="btn-social__facebook">f</strong> Continuar con Facebook
-        </button>
+        <div className="h-px bg-border my-6" />
+        <div className="flex flex-col gap-3">
+          <Button variant="secondary" size="pill" fullWidth onClick={() => handleSocial('Google')}>
+            <strong className="text-destructive">G</strong> Continuar con Google
+          </Button>
+          <Button variant="secondary" size="pill" fullWidth onClick={() => handleSocial('Facebook')}>
+            <strong className="text-info">f</strong> Continuar con Facebook
+          </Button>
+        </div>
       </div>
     );
   }
 
   if (vista === 'recuperar-2') {
     return (
-      <div id="paso-rec-2">
-        <button type="button" className="volver-btn" onClick={() => onIrAVista('login')}>
-          ‹ Volver al login
+      <div>
+        <button
+          type="button"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-foreground mb-3 cursor-pointer hover:text-primary"
+          onClick={() => onIrAVista('login')}
+        >
+          <ChevronLeft className="w-4 h-4" />
+          Volver al login
         </button>
-        <h1 className="titulo-auth">Ingresa el código de verificación</h1>
-        <p className="subtitulo-auth">Recibiste un código de 6 dígitos.</p>
+        <h1 className="text-3xl font-bold text-foreground mb-1.5">
+          Ingresa el código de verificación
+        </h1>
+        <p className="text-sm text-muted-foreground mb-4">Recibiste un código de 6 dígitos.</p>
 
         <form onSubmit={handleVerificarOtp}>
-          <div className="otp-grid">
+          <div className="flex gap-2.5 my-5">
             {OTP_INDICES.map((idx) => (
               <input
                 key={idx}
@@ -133,67 +142,62 @@ export function RecuperarFlow({
                 type="text"
                 inputMode="numeric"
                 maxLength={1}
-                className="otp-input"
                 aria-label={`Dígito ${idx + 1} del código`}
                 value={otp[idx]}
                 onChange={(e) => handleOtpChange(idx, e.target.value)}
                 onKeyDown={(e) => handleOtpKeyDown(idx, e.key)}
                 required
+                className="w-11 h-12 text-center text-lg font-bold bg-muted border border-input-border rounded-lg text-foreground focus:outline-none focus:border-primary focus:bg-card"
               />
             ))}
           </div>
-          <button type="submit" className="btn-gradiente-auth">
+          <Button type="submit" variant="gradient" size="pill" fullWidth>
             Continuar
-          </button>
-          <button
-            type="button"
-            className="btn-reenviar"
+          </Button>
+          <Button
+            variant="secondary"
+            fullWidth
+            className="mt-3"
             onClick={() => {
               onAlerta({ texto: `Se envió un nuevo código a ${correo}.`, tipo: 'ok' });
               timer.iniciar(30);
             }}
           >
             Reenviar código en <span>{timer.texto}</span>
-          </button>
+          </Button>
         </form>
       </div>
     );
   }
 
   return (
-    <div id="paso-rec-3">
-      <h1 className="titulo-auth">Ingrese nueva contraseña</h1>
-      <p className="subtitulo-auth">
+    <div>
+      <h1 className="text-3xl font-bold text-foreground mb-1.5">Ingrese nueva contraseña</h1>
+      <p className="text-sm text-muted-foreground mb-6">
         Su anterior contraseña será reemplazada. Por favor, defina una nueva contraseña para su
         cuenta.
       </p>
 
       <form onSubmit={handleCambiarPass}>
-        <div className="campo">
-          <label htmlFor="nuevaPass">Nueva contraseña</label>
-          <PasswordInput
-            id="nuevaPass"
-            value={nuevaPass}
-            onChange={(e) => setNuevaPass(e.target.value)}
-            minLength={6}
-            required
-          />
-        </div>
-
-        <div className="campo">
-          <label htmlFor="confirmarPass">Confirmar contraseña</label>
-          <PasswordInput
-            id="confirmarPass"
-            value={confirmarPass}
-            onChange={(e) => setConfirmarPass(e.target.value)}
-            minLength={6}
-            required
-          />
-        </div>
-
-        <button type="submit" className="btn-gradiente-auth">
+        <PasswordInput
+          id="nuevaPass"
+          label="Nueva contraseña"
+          value={nuevaPass}
+          onChange={(e) => setNuevaPass(e.target.value)}
+          minLength={6}
+          required
+        />
+        <PasswordInput
+          id="confirmarPass"
+          label="Confirmar contraseña"
+          value={confirmarPass}
+          onChange={(e) => setConfirmarPass(e.target.value)}
+          minLength={6}
+          required
+        />
+        <Button type="submit" variant="gradient" size="pill" fullWidth>
           Confirmar
-        </button>
+        </Button>
       </form>
     </div>
   );

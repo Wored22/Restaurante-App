@@ -1,4 +1,7 @@
 import { useState, type FormEvent } from 'react';
+import { ArrowUpDown, Ban, Pencil, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { Button, Card, Input, SectionHeader, Textarea } from '@/components';
 import {
   useCategoriasAdmin,
   useEliminarCategoria,
@@ -8,11 +11,7 @@ import {
 import type { CategoriaResponse } from '@/features/admin/types/admin.types';
 import { ApiError } from '@/lib/schemas';
 
-interface SeccionCategoriasProps {
-  onToast: (mensaje: string) => void;
-}
-
-export function SeccionCategorias({ onToast }: SeccionCategoriasProps) {
+export function CategoriasSection() {
   const { data: categorias = [], isLoading } = useCategoriasAdmin();
   const guardarMutation = useGuardarCategoria();
   const toggleMutation = useToggleCategoria();
@@ -37,9 +36,9 @@ export function SeccionCategorias({ onToast }: SeccionCategoriasProps) {
   const handleToggle = async (cat: CategoriaResponse) => {
     try {
       await toggleMutation.mutateAsync({ id: cat.id, activo: !cat.activo });
-      onToast(!cat.activo ? 'Categoría activada.' : 'Categoría ocultada.');
+      toast.success(!cat.activo ? 'Categoría activada.' : 'Categoría ocultada.');
     } catch (error) {
-      onToast(error instanceof ApiError ? error.message : 'No se pudo cambiar el estado.');
+      toast.error(error instanceof ApiError ? error.message : 'No se pudo cambiar el estado.');
     }
   };
 
@@ -48,9 +47,9 @@ export function SeccionCategorias({ onToast }: SeccionCategoriasProps) {
     try {
       await eliminarMutation.mutateAsync(id);
       if (editId === id) resetForm();
-      onToast('Categoría eliminada.');
+      toast.success('Categoría eliminada.');
     } catch (error) {
-      onToast(error instanceof ApiError ? error.message : 'No se pudo eliminar la categoría.');
+      toast.error(error instanceof ApiError ? error.message : 'No se pudo eliminar la categoría.');
     }
   };
 
@@ -64,106 +63,103 @@ export function SeccionCategorias({ onToast }: SeccionCategoriasProps) {
           descripcion: descripcion.trim() || undefined,
         },
       });
-      onToast(editId ? 'Categoría actualizada.' : 'Categoría creada.');
+      toast.success(editId ? 'Categoría actualizada.' : 'Categoría creada.');
       resetForm();
     } catch (error) {
-      onToast(error instanceof ApiError ? error.message : 'No se pudo guardar la categoría.');
+      toast.error(error instanceof ApiError ? error.message : 'No se pudo guardar la categoría.');
     }
   };
 
   return (
     <section>
-      <div className="section-header-bar">
-        <h1 className="section-title-upper">GESTIÓN DE CATEGORÍAS</h1>
-      </div>
+      <SectionHeader title="GESTIÓN DE CATEGORÍAS" />
 
-      <div className="grid-2-cols">
-        <div className="cat-lista">
+      <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-6 items-start">
+        <div className="flex flex-col gap-3 min-w-0">
           {isLoading ? (
-            <div className="card-panel admin-empty-text">Cargando categorías...</div>
+            <Card className="text-muted-foreground">Cargando categorías...</Card>
           ) : (
             categorias.map((cat) => (
-              <div key={cat.id} className="cat-fila">
-                <div className="cat-izq">
-                  <span className="cat-izq__handle" aria-hidden="true">
-                    ⇅
-                  </span>
-                  <div>
+              <Card key={cat.id} className="p-4 flex justify-between items-center gap-4">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <ArrowUpDown className="w-4 h-4 text-muted-foreground shrink-0" aria-hidden="true" />
+                  <div className="min-w-0">
                     <strong
-                      className={`cat-izq__nombre ${!cat.activo ? 'cat-izq__nombre--inactiva' : ''}`}
+                      className={`text-sm block truncate ${!cat.activo ? 'text-muted-foreground line-through' : 'text-foreground'}`}
+                      title={cat.nombre}
                     >
                       {cat.nombre}
                     </strong>
-                    <p className="cat-izq__desc">{cat.descripcion ?? ''}</p>
+                    {cat.descripcion && (
+                      <p className="text-xs text-muted-foreground truncate">{cat.descripcion}</p>
+                    )}
                   </div>
                 </div>
 
-                <div className="cat-acciones">
-                  <button
-                    type="button"
-                    className="btn-icon-accion btn-icon-accion--edit"
+                <div className="flex gap-1.5 shrink-0">
+                  <Button
+                    variant="icon"
+                    className="bg-info-soft text-info-soft-fg border-info/20"
                     title="Editar"
                     aria-label={`Editar ${cat.nombre}`}
                     onClick={() => handleEditar(cat)}
                   >
-                    ✏️
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-icon-accion btn-icon-accion--delete"
+                    <Pencil className="w-3.5 h-3.5" />
+                  </Button>
+                  <Button
+                    variant="icon"
+                    className="bg-destructive-soft text-destructive-soft-fg border-destructive/20"
                     title="Eliminar"
                     aria-label={`Eliminar ${cat.nombre}`}
                     onClick={() => handleEliminar(cat.id)}
                   >
-                    🗑️
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-icon-accion btn-icon-accion--toggle"
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </Button>
+                  <Button
+                    variant="icon"
+                    className="bg-warning-soft text-warning-soft-fg border-warning/20"
                     title="Activar/Pausar"
                     aria-label={`Activar o pausar ${cat.nombre}`}
                     onClick={() => handleToggle(cat)}
                   >
-                    ⊘
-                  </button>
+                    <Ban className="w-3.5 h-3.5" />
+                  </Button>
                 </div>
-              </div>
+              </Card>
             ))
           )}
         </div>
 
-        <form onSubmit={handleSubmit} className="card-panel">
-          <div className="form-group">
-            <label htmlFor="catNombreInput">Nueva Categoría</label>
-            <input
-              type="text"
+        <form onSubmit={handleSubmit}>
+          <Card>
+            <Input
               id="catNombreInput"
+              type="text"
+              label="Nueva Categoría"
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
               placeholder="Ingresar Nombre De Categoría"
               required
             />
-          </div>
-          <div className="form-group">
-            <label htmlFor="catDescInput">Descripción</label>
-            <textarea
+            <Textarea
               id="catDescInput"
+              label="Descripción"
               rows={4}
               value={descripcion}
               onChange={(e) => setDescripcion(e.target.value)}
               placeholder="Escribir Algún Comentario"
             />
-          </div>
-          <div className="cat-form-acciones">
-            <button type="submit" className="btn-naranja" disabled={guardarMutation.isPending}>
-              {guardarMutation.isPending ? 'Guardando...' : 'Aplicar Y Guardar'}
-            </button>
-            {editId !== null && (
-              <button type="button" className="btn-suave" onClick={resetForm}>
-                Cancelar
-              </button>
-            )}
-          </div>
+            <div className="flex gap-2">
+              <Button type="submit" disabled={guardarMutation.isPending}>
+                {guardarMutation.isPending ? 'Guardando...' : 'Aplicar Y Guardar'}
+              </Button>
+              {editId !== null && (
+                <Button variant="secondary" onClick={resetForm}>
+                  Cancelar
+                </Button>
+              )}
+            </div>
+          </Card>
         </form>
       </div>
     </section>

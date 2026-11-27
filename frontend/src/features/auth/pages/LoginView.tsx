@@ -1,16 +1,17 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { PasswordInput } from '@/components';
+import { toast } from 'sonner';
+import { Button, Input, PasswordInput } from '@/components';
 import { useLoginMutation } from '@/features/auth/hooks/useAuth';
 import { loginFormSchema, type AlertaAuth, type VistaAuth } from '@/features/auth/types/auth.types';
 import { ApiError } from '@/lib/schemas';
 
-interface LoginFormProps {
+interface LoginViewProps {
   onIrAVista: (vista: VistaAuth) => void;
   onAlerta: (alerta: AlertaAuth | null) => void;
 }
 
-export function LoginForm({ onIrAVista, onAlerta }: LoginFormProps) {
+export function LoginView({ onIrAVista, onAlerta }: LoginViewProps) {
   const navigate = useNavigate();
   const loginMutation = useLoginMutation();
   const [email, setEmail] = useState('');
@@ -29,6 +30,7 @@ export function LoginForm({ onIrAVista, onAlerta }: LoginFormProps) {
 
     try {
       const usuario = await loginMutation.mutateAsync(validacion.data);
+      toast.success(`Bienvenido, ${usuario.nombre}`);
       const esSoloCliente =
         usuario.roles.includes('CLIENTE') &&
         !usuario.roles.includes('RESTAURANTE') &&
@@ -36,14 +38,12 @@ export function LoginForm({ onIrAVista, onAlerta }: LoginFormProps) {
       navigate(esSoloCliente ? '/cliente' : '/admin');
     } catch (error) {
       const mensaje =
-        error instanceof ApiError
-          ? error.message
-          : 'No se pudo conectar con el servidor. Verifica que el backend esté activo.';
+        error instanceof ApiError ? error.message : 'Correo o contraseña incorrectos.';
       onAlerta({ texto: mensaje, tipo: 'error' });
     }
   };
 
-  const handleSocialDemo = (proveedor: string) => {
+  const handleSocial = (proveedor: string) => {
     onAlerta({
       texto: `El acceso con ${proveedor} no está habilitado en el servidor actual. Inicia sesión con tu correo y contraseña.`,
       tipo: 'error',
@@ -51,73 +51,80 @@ export function LoginForm({ onIrAVista, onAlerta }: LoginFormProps) {
   };
 
   return (
-    <div id="vista-login">
-      <h1 className="titulo-auth">Inicio de Sesión</h1>
-      <p className="subtitulo-auth">
+    <div>
+      <h1 className="text-3xl font-bold text-foreground mb-1.5">Inicio de Sesión</h1>
+      <p className="text-sm text-muted-foreground mb-6">
         No tienes cuenta aún?{' '}
-        <button type="button" className="link-naranja" onClick={() => onIrAVista('registro')}>
+        <button
+          type="button"
+          className="text-primary font-semibold underline cursor-pointer bg-transparent border-0 p-0"
+          onClick={() => onIrAVista('registro')}
+        >
           Crea una aquí
         </button>
       </p>
 
       <form onSubmit={handleSubmit}>
-        <div className="campo">
-          <label htmlFor="loginEmail">E-mail</label>
-          <div className="input-box">
-            <input
-              type="email"
-              id="loginEmail"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="correo@restaurante.com"
-              required
-            />
-          </div>
-        </div>
+        <Input
+          id="loginEmail"
+          type="email"
+          label="E-mail"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="correo@restaurante.com"
+          required
+        />
 
-        <div className="campo">
-          <label htmlFor="loginPass">Contraseña</label>
-          <PasswordInput
-            id="loginPass"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••"
-            required
-          />
-        </div>
+        <PasswordInput
+          id="loginPass"
+          label="Contraseña"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="••••••••"
+          required
+        />
 
-        <div className="fila-opciones">
-          <label className="check-inline">
+        <div className="flex items-center justify-between text-xs text-muted-foreground mb-5 gap-2">
+          <label className="inline-flex items-center gap-1.5 cursor-pointer">
             <input
               type="checkbox"
               id="recuerdame"
               checked={recuerdame}
               onChange={(e) => setRecuerdame(e.target.checked)}
+              className="accent-primary"
             />
             Recuérdame
           </label>
           <button
             type="button"
-            className="link-recuperar"
+            className="text-foreground underline cursor-pointer bg-transparent border-0 p-0"
             onClick={() => onIrAVista('recuperar-1')}
           >
             Olvidaste tu contraseña?
           </button>
         </div>
 
-        <button type="submit" className="btn-gradiente-auth" disabled={loginMutation.isPending}>
+        <Button
+          type="submit"
+          variant="gradient"
+          size="pill"
+          fullWidth
+          disabled={loginMutation.isPending}
+        >
           {loginMutation.isPending ? 'Iniciando sesión...' : 'Iniciar sesión'}
-        </button>
+        </Button>
       </form>
 
-      <div className="divisor" />
+      <div className="h-px bg-border my-6" />
 
-      <button type="button" className="btn-social" onClick={() => handleSocialDemo('Google')}>
-        <strong className="btn-social__google">G</strong> Continuar con Google
-      </button>
-      <button type="button" className="btn-social" onClick={() => handleSocialDemo('Facebook')}>
-        <strong className="btn-social__facebook">f</strong> Continuar con Facebook
-      </button>
+      <div className="flex flex-col gap-3">
+        <Button variant="secondary" size="pill" fullWidth onClick={() => handleSocial('Google')}>
+          <strong className="text-destructive">G</strong> Continuar con Google
+        </Button>
+        <Button variant="secondary" size="pill" fullWidth onClick={() => handleSocial('Facebook')}>
+          <strong className="text-info">f</strong> Continuar con Facebook
+        </Button>
+      </div>
     </div>
   );
 }

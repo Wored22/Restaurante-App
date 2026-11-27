@@ -1,0 +1,155 @@
+import { useState, type ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  Bell,
+  Briefcase,
+  ClipboardList,
+  LayoutGrid,
+  LogOut,
+  Plus,
+  User,
+  UtensilsCrossed,
+} from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { BrandLogo, HttpErrorView, ThemeToggle } from '@/components';
+import { CartaSection } from '@/features/admin/pages/CartaSection';
+import { CategoriasSection } from '@/features/admin/pages/CategoriasSection';
+import { CuentaSection } from '@/features/admin/pages/CuentaSection';
+import { PedidosSection } from '@/features/admin/pages/PedidosSection';
+import { ProductoFormSection } from '@/features/admin/pages/ProductoFormSection';
+import type { ProductoResponse, SeccionAdmin } from '@/features/admin/types/admin.types';
+import { useUsuarioActual } from '@/features/auth';
+import { ApiError } from '@/lib/schemas';
+import { limpiarToken } from '@/lib/session';
+
+interface NavItem {
+  id: SeccionAdmin;
+  label: string;
+  icon: ReactNode;
+}
+
+const NAV_ITEMS: readonly NavItem[] = [
+  { id: 'cuenta', label: 'Mi Cuenta', icon: <Briefcase className="w-4 h-4" /> },
+  { id: 'categorias', label: 'Gestión de Categorías', icon: <ClipboardList className="w-4 h-4" /> },
+  { id: 'carta', label: 'Carta / Productos', icon: <LayoutGrid className="w-4 h-4" /> },
+  { id: 'anadir', label: 'Añadir / Editar Producto', icon: <Plus className="w-4 h-4" /> },
+  { id: 'pedidos', label: 'Pedidos Entrantes', icon: <Bell className="w-4 h-4" /> },
+];
+
+export function AdminPage() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { data: usuario, isError, error } = useUsuarioActual();
+
+  const [seccion, setSeccion] = useState<SeccionAdmin>('cuenta');
+  const [productoEditar, setProductoEditar] = useState<ProductoResponse | null>(null);
+
+  if (isError && error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+    return (
+      <HttpErrorView
+        statusCode={403}
+        message="Tu sesión expiró o no tienes permisos para acceder al panel de restaurante."
+      />
+    );
+  }
+
+  const abrirNuevoProducto = () => {
+    setProductoEditar(null);
+    setSeccion('anadir');
+  };
+
+  const abrirEditarProducto = (producto: ProductoResponse) => {
+    setProductoEditar(producto);
+    setSeccion('anadir');
+  };
+
+  const cerrarSesion = () => {
+    limpiarToken();
+    queryClient.clear();
+    navigate('/');
+  };
+
+  return (
+    <div className="min-h-screen bg-surface-alt text-foreground">
+      <header className="bg-card h-16 px-6 flex justify-between items-center border-b border-border sticky top-0 z-50 gap-3">
+        <BrandLogo to="/admin" compact />
+
+        <div className="flex items-center gap-3">
+          <Link
+            to="/cliente"
+            className="text-xs text-primary font-semibold no-underline hover:underline"
+          >
+            Vista Cliente →
+          </Link>
+          <ThemeToggle />
+          <div className="text-right leading-tight hidden sm:block">
+            <strong className="text-sm block">{usuario?.nombre ?? 'Admin'}</strong>
+            <span className="text-xs text-muted-foreground">TID: {usuario?.id ?? 23545}</span>
+          </div>
+          <div
+            className="w-9 h-9 rounded-full bg-info-soft text-info-soft-fg grid place-items-center font-bold"
+            aria-hidden="true"
+          >
+            <User className="w-4 h-4" />
+          </div>
+        </div>
+      </header>
+
+      <div className="flex min-h-[calc(100vh-4rem)]">
+        <aside className="w-[68px] py-4 px-2.5 shrink-0">
+          <div className="[background:var(--gradient-sidebar)] rounded-[28px] h-full min-h-[540px] py-4 flex flex-col items-center justify-between shadow-lg">
+            <div className="text-white mb-2" aria-hidden="true">
+              <UtensilsCrossed className="w-5 h-5" />
+            </div>
+            <nav className="flex flex-col gap-2.5 items-center" aria-label="Navegación principal">
+              {NAV_ITEMS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  title={item.label}
+                  aria-label={item.label}
+                  onClick={() =>
+                    item.id === 'anadir' ? abrirNuevoProducto() : setSeccion(item.id)
+                  }
+                  className={`w-10 h-10 rounded-xl grid place-items-center text-white transition cursor-pointer ${
+                    seccion === item.id ? 'bg-white/35 shadow-sm' : 'hover:bg-white/20'
+                  }`}
+                >
+                  {item.icon}
+                </button>
+              ))}
+            </nav>
+            <button
+              type="button"
+              title="Cerrar sesión"
+              aria-label="Cerrar sesión"
+              onClick={cerrarSesion}
+              className="w-10 h-10 rounded-xl grid place-items-center text-white hover:bg-white/20 transition cursor-pointer"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          </div>
+        </aside>
+
+        <main className="flex-1 px-4 sm:px-7 pt-5 pb-10 min-w-0">
+          {seccion === 'cuenta' && <CuentaSection />}
+          {seccion === 'carta' && (
+            <CartaSection
+              onNuevoProducto={abrirNuevoProducto}
+              onEditarProducto={abrirEditarProducto}
+            />
+          )}
+          {seccion === 'anadir' && (
+            <ProductoFormSection
+              key={productoEditar?.id ?? 'nuevo'}
+              productoEditar={productoEditar}
+              onVolverACarta={() => setSeccion('carta')}
+            />
+          )}
+          {seccion === 'categorias' && <CategoriasSection />}
+          {seccion === 'pedidos' && <PedidosSection />}
+        </main>
+      </div>
+    </div>
+  );
+}

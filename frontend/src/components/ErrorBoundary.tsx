@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { HttpErrorView } from '@/components/HttpErrorView';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -24,12 +25,13 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     if (this.state.hasError) {
       return (
         this.props.fallback ?? (
-          <div style={{ padding: '2rem', textAlign: 'center' }}>
-            <h2>Ocurrió un error inesperado</h2>
-            <p style={{ color: 'var(--color-muted-foreground)', marginTop: '0.5rem' }}>
-              Recarga la página para continuar.
-            </p>
-          </div>
+          <HttpErrorView
+            statusCode={500}
+            onRetry={() => {
+              this.setState({ hasError: false });
+              window.location.reload();
+            }}
+          />
         )
       );
     }

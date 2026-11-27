@@ -1,1 +1,1 @@
-export { ClientePage } from './components/ClientePage';
+export { ClientePage } from './pages/ClientePage';

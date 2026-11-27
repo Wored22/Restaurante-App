@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
-import './Modal.css';
+import { X } from 'lucide-react';
 
 interface ModalProps {
   open: boolean;
@@ -32,7 +32,7 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
 
   return (
     <div
-      className="modal-bg"
+      className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
@@ -42,13 +42,21 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
         }
       }}
     >
-      <div className="modal-card">
-        <div className="modal-card__header">
-          <h2 id="modal-title" className="modal-card__title">
+      <div className="bg-card text-card-foreground border border-border rounded-2xl max-w-md w-full max-h-[85vh] flex flex-col p-6 shadow-xl overflow-hidden">
+        <div className="shrink-0 flex items-center justify-between gap-3 mb-3">
+          <h2 id="modal-title" className="text-lg font-bold text-foreground min-w-0 truncate">
             {title}
           </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Cerrar modal"
+            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
-        <div className="modal-card__body">{children}</div>
+        <div className="overflow-y-auto overscroll-contain min-w-0">{children}</div>
       </div>
     </div>
   );
