@@ -153,11 +153,12 @@ export function AdminPage() {
       </header>
 
       <div className="flex min-h-[calc(100vh-4rem)]">
-        <aside className="w-[68px] py-4 px-2.5 shrink-0">
-          <div className="[background:var(--gradient-sidebar)] rounded-[28px] h-full min-h-[540px] py-4 flex flex-col items-center justify-between shadow-lg">
+        <aside className="fixed left-0 top-[58px] z-40 h-[calc(100dvh-58px)] w-[68px] shrink-0 px-2.5 py-4">
+          <div className="[background:var(--gradient-sidebar)] rounded-[28px] h-full min-h-0 py-4 flex flex-col items-center justify-between shadow-lg">
             <div className="text-white mb-2" aria-hidden="true">
               <UtensilsCrossed className="w-5 h-5" />
             </div>
+
             <nav className="flex flex-col gap-2.5 items-center" aria-label="Navegación principal">
               {NAV_ITEMS.map((item) => (
                 <button
@@ -168,14 +169,14 @@ export function AdminPage() {
                   onClick={() =>
                     item.id === 'anadir' ? abrirNuevoProducto() : navigate(item.path)
                   }
-                  className={`w-10 h-10 rounded-xl grid place-items-center text-white transition cursor-pointer ${
-                    seccion === item.id ? 'bg-white/35 shadow-sm' : 'hover:bg-white/20'
-                  }`}
+                  className={`w-10 h-10 rounded-xl grid place-items-center text-white transition cursor-pointer ${seccion === item.id ? 'bg-white/35 shadow-sm' : 'hover:bg-white/20'
+                    }`}
                 >
                   {item.icon}
                 </button>
               ))}
             </nav>
+
             <button
               type="button"
               title="Cerrar sesión"
@@ -188,7 +189,7 @@ export function AdminPage() {
           </div>
         </aside>
 
-        <main className="flex-1 px-4 sm:px-7 pt-5 pb-10 min-w-0">
+        <main className="ml-[68px] flex-1 min-w-0 px-4 sm:px-7 pt-5 pb-10">
           {seccion === 'cuenta' && <CuentaSection />}
           {seccion === 'carta' && (
             <CartaSection
