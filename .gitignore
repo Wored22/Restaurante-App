@@ -5,3 +5,6 @@ target/
 node_modules/
 backups/
 *.sql.gz
+AGENTS.md
+.design
+.agents

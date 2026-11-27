@@ -1,15 +1,18 @@
+server:
+  port: ${DB_APACHE}
+
 spring:
   profiles:
     active: local
   datasource:
     url: jdbc:mysql://localhost:3306/restaurante_db?serverTimezone=America/Lima
-    username: ${DB_USER:app}
-    password: ${DB_PASSWORD:cambiar}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
   jpa:
     hibernate:
       ddl-auto: validate
     open-in-view: false
 app:
   jwt:
-    secret: ${JWT_SECRET:cambiar-esta-clave-en-application-local-yml}
+    secret: ${JWT_SECRET}
     expiracion-minutos: 60
