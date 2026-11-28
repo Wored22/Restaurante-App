@@ -12,7 +12,7 @@ export { Input } from './Input';
 export { Modal } from './Modal';
 export { PasswordInput } from './PasswordInput';
 export { SectionHeader } from './SectionHeader';
-export { Select } from './Select';
+export { Select, type SelectOption } from './Select';
 export { StatCard } from './StatCard';
 export { Textarea } from './Textarea';
 export { ThemeToggle } from './ThemeToggle';
