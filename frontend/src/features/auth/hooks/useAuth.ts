@@ -12,16 +12,20 @@ import type {
   RegistroRestauranteValues,
   UsuarioResponse,
 } from '@/features/auth/types/auth.types';
-import { guardarToken, limpiarToken, obtenerToken } from '@/lib/session';
+import { guardarToken, limpiarToken, useTokenSesion } from '@/lib/session';
 
 export const USUARIO_QUERY_KEY = ['usuario', 'me'] as const;
 
+export function usuarioQueryKey(token: string | null) {
+  return [...USUARIO_QUERY_KEY, token] as const;
+}
+
 export function useUsuarioActual() {
-  const tieneToken = Boolean(obtenerToken());
+  const token = useTokenSesion();
   return useQuery({
-    queryKey: USUARIO_QUERY_KEY,
+    queryKey: usuarioQueryKey(token),
     queryFn: obtenerMiPerfilApi,
-    enabled: tieneToken,
+    enabled: Boolean(token),
     retry: false,
   });
 }
@@ -34,7 +38,7 @@ export function useLoginMutation() {
       const auth = await loginApi(payload);
       guardarToken(auth.token);
       const perfil = await obtenerMiPerfilApi();
-      queryClient.setQueryData(USUARIO_QUERY_KEY, perfil);
+      queryClient.setQueryData(usuarioQueryKey(auth.token), perfil);
       return perfil;
     },
     onError: () => {
@@ -51,7 +55,7 @@ export function useRegistroClienteMutation() {
       const auth = await registrarClienteApi(payload);
       guardarToken(auth.token);
       const perfil = await obtenerMiPerfilApi();
-      queryClient.setQueryData(USUARIO_QUERY_KEY, perfil);
+      queryClient.setQueryData(usuarioQueryKey(auth.token), perfil);
       return perfil;
     },
   });
@@ -65,7 +69,7 @@ export function useRegistroRestauranteMutation() {
       const auth = await registrarRestauranteApi(payload);
       guardarToken(auth.token);
       const perfil = await obtenerMiPerfilApi();
-      queryClient.setQueryData(USUARIO_QUERY_KEY, perfil);
+      queryClient.setQueryData(usuarioQueryKey(auth.token), perfil);
       return perfil;
     },
   });

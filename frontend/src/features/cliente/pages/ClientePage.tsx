@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import { Plus, ShoppingCart } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
+import { LayoutDashboard, LogOut, Plus, ShoppingCart, User } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
   Badge,
@@ -8,24 +9,31 @@ import {
   Button,
   Card,
   DishCard,
+  Dropdown,
   HttpErrorView,
   Input,
   Modal,
   Select,
   ThemeToggle,
+  type DropdownOption,
 } from '@/components';
+import { useUsuarioActual } from '@/features/auth';
 import { useCartaPublica } from '@/features/cliente/hooks/useCartaCliente';
 import type { ProductoCarta } from '@/features/cliente/types/carta.types';
 import { IMAGENES_REFERENCIA } from '@/lib/env';
 import { formatearMoneda } from '@/lib/format';
 import type { OrderItem } from '@/lib/orderService';
 import { ApiError } from '@/lib/schemas';
+import { limpiarToken, useTokenSesion } from '@/lib/session';
 import { useCreateOrderMutation, useOrdersQuery } from '@/lib/useOrders';
 
 export function ClientePage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const categoriaFiltro = searchParams.get('categoria') ?? 'todos';
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [categoriaFiltro, setCategoriaFiltro] = useState('todos');
 
+  const token = useTokenSesion();
+  const { data: usuario, isLoading: cargandoUsuario } = useUsuarioActual();
   const { data: carta, isLoading, isError, error, refetch } = useCartaPublica();
   const { data: orders = [] } = useOrdersQuery();
   const createOrderMutation = useCreateOrderMutation();
@@ -39,25 +47,36 @@ export function ClientePage() {
   const montoCarrito = carrito.reduce((acc, item) => acc + item.precio * item.cantidad, 0);
   const ultimoPedido = orders[0] ?? null;
 
-  if (isError && error instanceof ApiError && error.status === 404) {
-    return (
-      <HttpErrorView
-        statusCode={404}
-        title="Restaurante no encontrado"
-        message="La carta solicitada no existe o el restaurante no está disponible."
-        onRetry={() => refetch()}
-      />
-    );
+  if (isError && error instanceof ApiError) {
+    if (error.status === 401) {
+      return (
+        <HttpErrorView
+          statusCode={403}
+          title="Sesión requerida"
+          message="Inicia sesión para poder ver la carta y categorías del restaurante."
+        />
+      );
+    }
+    if (error.status === 400 || error.status === 403 || error.status === 404 || error.status >= 500) {
+      const statusCode =
+        error.status === 400 || error.status === 403 || error.status === 404 ? error.status : 500;
+      return (
+        <HttpErrorView
+          statusCode={statusCode}
+          title={statusCode === 404 ? 'Restaurante no encontrado' : undefined}
+          message={
+            statusCode === 404
+              ? 'La carta solicitada no existe o el restaurante no está disponible.'
+              : error.message
+          }
+          onRetry={() => refetch()}
+        />
+      );
+    }
   }
 
   const setFiltroCategoria = (valor: string) => {
-    const next = new URLSearchParams(searchParams);
-    if (valor === 'todos') {
-      next.delete('categoria');
-    } else {
-      next.set('categoria', valor);
-    }
-    setSearchParams(next, { replace: true });
+    setCategoriaFiltro(valor);
   };
 
   const agregarAlCarrito = (producto: ProductoCarta) => {
@@ -95,6 +114,37 @@ export function ClientePage() {
     }
   };
 
+  const cerrarSesion = () => {
+    limpiarToken();
+    queryClient.clear();
+    toast.success('Sesión cerrada correctamente.');
+    navigate('/');
+  };
+
+  const puedeVerAdmin =
+    Boolean(usuario) &&
+    (usuario!.roles.includes('RESTAURANTE') || usuario!.roles.includes('ADMIN'));
+
+  const opcionesUsuario: DropdownOption[] = [
+    ...(puedeVerAdmin
+      ? [
+          {
+            id: 'panel-admin',
+            label: 'Ir al Panel Administrativo',
+            icon: <LayoutDashboard className="w-4 h-4" />,
+            onClick: () => navigate('/admin/mi-restaurante'),
+          },
+        ]
+      : []),
+    {
+      id: 'cerrar-sesion',
+      label: 'Cerrar sesión',
+      icon: <LogOut className="w-4 h-4" />,
+      variant: 'destructive',
+      onClick: cerrarSesion,
+    },
+  ];
+
   const productosVisibles = (carta?.categorias ?? [])
     .filter((cat) => categoriaFiltro === 'todos' || String(cat.id) === categoriaFiltro)
     .flatMap((cat) => cat.productos);
@@ -102,7 +152,7 @@ export function ClientePage() {
   return (
     <div className="min-h-screen bg-surface text-foreground">
       <header className="bg-card px-6 py-3.5 border-b border-border flex justify-between items-center sticky top-0 z-40 gap-3">
-        <BrandLogo to="/cliente" compact />
+        <BrandLogo to="/menu" compact />
 
         <div className="flex gap-2.5 items-center">
           <ThemeToggle />
@@ -110,12 +160,26 @@ export function ClientePage() {
             <ShoppingCart className="w-4 h-4" />
             Carrito (<span>{cantidadTotal}</span>)
           </Button>
-          <Link
-            to="/"
-            className="bg-surface-alt text-foreground border border-border hover:bg-muted px-3.5 py-2 rounded-lg text-sm font-semibold no-underline"
-          >
-            Acceso / Admin
-          </Link>
+          {usuario ? (
+            <Dropdown
+              label={usuario.nombre}
+              subtitle={usuario.email}
+              avatar={<User className="w-4 h-4" />}
+              options={opcionesUsuario}
+            />
+          ) : token && cargandoUsuario ? (
+            <div
+              className="h-10 w-32 rounded-full bg-muted animate-pulse"
+              aria-label="Cargando sesión"
+            />
+          ) : (
+            <Link
+              to="/"
+              className="bg-surface-alt text-foreground border border-border hover:bg-muted px-3.5 py-2 rounded-lg text-sm font-semibold no-underline"
+            >
+              Acceso / Admin
+            </Link>
+          )}
         </div>
       </header>
 
