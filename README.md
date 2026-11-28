@@ -42,8 +42,6 @@ La aplicación está diseñada para operar la carta digital y la administración
 
 ```text
 Restaurante-App/
-├── .agents/rules/           # Reglas de arquitectura y calidad (frontend.md, backend.md)
-├── .design/                 # Maquetas HTML/CSS/JS de referencia inicial
 ├── backend/                 # API REST en Spring Boot + migraciones Flyway
 │   ├── src/main/java/com/example/demo/
 │   │   ├── carta/           # Controladores, servicios, DTOs y entidades de carta/categorías/productos
@@ -60,7 +58,6 @@ Restaurante-App/
 │   │   └── styles/          # Estilos globales unificados en Tailwind CSS v4 (tokens Light/Dark)
 │   ├── .env.example
 │   └── README.md
-├── AGENTS.md                # Índice de reglas del repositorio
 └── README.md                # Documentación principal del proyecto
 ```
 
