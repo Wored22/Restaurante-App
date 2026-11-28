@@ -1,5 +1,5 @@
 server:
-  port: ${DB_APACHE}
+  port: ${DB_APACHE:8080}
 
 spring:
   profiles:

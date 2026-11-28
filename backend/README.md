@@ -75,7 +75,7 @@ backend/src/main/java/com/example/demo/
 
 | Variable | Descripción | Ejemplo |
 |---|---|---|
-| `DB_APACHE` | Puerto HTTP del servidor Spring Boot | `8081` |
+| `DB_APACHE` | Puerto HTTP del servidor Spring Boot | `8080` |
 | `DB_USER` | Usuario de MySQL | `root` |
 | `DB_PASSWORD` | Contraseña de MySQL | `tu_password` |
 | `JWT_SECRET` | Secreto para firma de tokens JWT | `clave_secreta_segura` |

@@ -86,7 +86,7 @@ cd backend
 Crea `frontend/.env` tomando como base `frontend/.env.example`:
 
 ```env
-VITE_API_BASE_URL=http://localhost:8081/api
+VITE_API_BASE_URL=http://localhost:8080/api
 VITE_RESTAURANTE_ID=1
 ```
 

@@ -94,14 +94,14 @@ Crea o verifica el archivo `frontend/.env` (puedes copiar `frontend/.env.example
 
 ```env
 # URL base de la API del backend (sin barra final)
-VITE_API_BASE_URL=http://localhost:8081/api
+VITE_API_BASE_URL=http://localhost:8080/api
 
 # ID del restaurante único gestionado por la aplicación
 VITE_RESTAURANTE_ID=1
 ```
 
 `src/lib/env.ts` valida ambas variables al iniciar mediante **Zod**:
-- `VITE_API_BASE_URL`: URL válida (por defecto `http://localhost:8081/api` si falta o es inválida).
+- `VITE_API_BASE_URL`: URL válida (por defecto `http://localhost:8080/api` si falta o es inválida).
 - `VITE_RESTAURANTE_ID`: entero positivo (por defecto `1`).
 
 ### Comandos de desarrollo

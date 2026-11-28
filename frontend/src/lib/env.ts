@@ -1,13 +1,13 @@
 import { z } from 'zod';
 
-const DEFAULT_API_BASE_URL = 'http://localhost:8081/api';
+const DEFAULT_API_BASE_URL = 'http://localhost:8080/api';
 const FALLBACK_RESTAURANTE_ID = 1;
 
 const envSchema = z.object({
   VITE_API_BASE_URL: z
     .string()
     .trim()
-    .url('VITE_API_BASE_URL debe ser una URL válida (ej. http://localhost:8081/api)')
+    .url('VITE_API_BASE_URL debe ser una URL válida (ej. http://localhost:8080/api)')
     .transform((url) => url.replace(/\/+$/, '')),
   VITE_RESTAURANTE_ID: z.coerce
     .number()
