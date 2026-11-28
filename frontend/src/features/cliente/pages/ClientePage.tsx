@@ -33,7 +33,6 @@ export function ClientePage() {
   const [carrito, setCarrito] = useState<OrderItem[]>([]);
   const [modalAbierto, setModalAbierto] = useState(false);
   const [nombreCliente, setNombreCliente] = useState('');
-  const [mesa, setMesa] = useState('');
   const [metodoPago, setMetodoPago] = useState('Yape');
 
   const cantidadTotal = carrito.reduce((acc, item) => acc + item.cantidad, 0);
@@ -84,13 +83,11 @@ export function ClientePage() {
     try {
       const nuevo = await createOrderMutation.mutateAsync({
         cliente: nombreCliente,
-        mesa,
         metodoPago,
         items: carrito,
       });
       setCarrito([]);
       setNombreCliente('');
-      setMesa('');
       setModalAbierto(false);
       toast.success(`¡Pedido #${nuevo.id} confirmado! Pago con ${nuevo.metodoPago} registrado.`);
     } catch {
@@ -141,7 +138,6 @@ export function ClientePage() {
                   Seguimiento Pedido #{ultimoPedido.id} — S/. {formatearMoneda(ultimoPedido.total)}
                 </strong>
                 <p className="text-sm text-muted-foreground">
-                  {ultimoPedido.mesa ? `Mesa: ${ultimoPedido.mesa} | ` : ''}
                   Pago: {ultimoPedido.metodoPago} |{' '}
                   {ultimoPedido.items.map((i) => `${i.cantidad}x ${i.nombre}`).join(', ')}
                 </p>
@@ -256,15 +252,6 @@ export function ClientePage() {
             value={nombreCliente}
             onChange={(e) => setNombreCliente(e.target.value)}
             placeholder="Ej. Wilder Orellana"
-          />
-
-          <Input
-            id="mesaCliente"
-            type="text"
-            label="Mesa o referencia (opcional)"
-            value={mesa}
-            onChange={(e) => setMesa(e.target.value)}
-            placeholder="Ej. Mesa 4 / Para llevar"
           />
 
           <Select

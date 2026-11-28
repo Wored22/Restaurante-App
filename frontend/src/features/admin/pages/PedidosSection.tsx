@@ -63,8 +63,7 @@ export function PedidosSection() {
                 </div>
 
                 <p className="text-sm text-foreground">
-                  {ped.cliente}
-                  {ped.mesa ? ` · ${ped.mesa}` : ''} ·{' '}
+                  {ped.cliente} ·{' '}
                   <span className="text-muted-foreground">{ped.metodoPago}</span>
                 </p>
 

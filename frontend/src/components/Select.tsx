@@ -1,15 +1,18 @@
 import {
   Children,
   isValidElement,
+  useCallback,
   useEffect,
   useId,
   useRef,
   useState,
   type ChangeEvent,
+  type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
   type SelectHTMLAttributes,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { Check, ChevronDown } from 'lucide-react';
 
 export interface SelectOption {
@@ -81,9 +84,11 @@ export function Select({
     defaultValue !== undefined ? String(defaultValue) : '',
   );
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
+  const [menuStyle, setMenuStyle] = useState<CSSProperties>({});
 
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const listboxRef = useRef<HTMLDivElement>(null);
   const listboxId = useId();
   const errorId = error ? `${id}-error` : undefined;
 
@@ -92,24 +97,53 @@ export function Select({
   const valorActual = esControlado ? String(value) : internalValue;
   const opcionSeleccionada = listaOpciones.find((opt) => opt.value === valorActual);
 
+  const actualizarPosicion = useCallback(() => {
+    const trigger = triggerRef.current;
+    if (!trigger) return;
+    const rect = trigger.getBoundingClientRect();
+    const espacioAbajo = window.innerHeight - rect.bottom;
+    const abrirArriba = espacioAbajo < 220 && rect.top > espacioAbajo;
+
+    setMenuStyle({
+      position: 'fixed',
+      left: rect.left,
+      width: rect.width,
+      ...(abrirArriba
+        ? { bottom: window.innerHeight - rect.top + 6 }
+        : { top: rect.bottom + 6 }),
+    });
+  }, []);
+
   useEffect(() => {
     if (!open) return;
 
     const handleClickOutside = (event: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+      const target = event.target as Node;
+      const enTrigger = containerRef.current?.contains(target);
+      const enListbox = listboxRef.current?.contains(target);
+      if (!enTrigger && !enListbox) {
         setOpen(false);
       }
     };
 
+    const handleReposition = () => actualizarPosicion();
+
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [open]);
+    window.addEventListener('resize', handleReposition);
+    window.addEventListener('scroll', handleReposition, true);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('resize', handleReposition);
+      window.removeEventListener('scroll', handleReposition, true);
+    };
+  }, [open, actualizarPosicion]);
 
   const abrirMenu = () => {
     if (disabled) return;
     const idxActual = listaOpciones.findIndex((o) => o.value === valorActual && !o.disabled);
     const primerHabilitado = listaOpciones.findIndex((o) => !o.disabled);
     setHighlightedIndex(idxActual >= 0 ? idxActual : primerHabilitado);
+    actualizarPosicion();
     setOpen(true);
   };
 
@@ -146,7 +180,12 @@ export function Select({
     if (disabled) return;
 
     if (!open) {
-      if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Enter' || event.key === ' ') {
+      if (
+        event.key === 'ArrowDown' ||
+        event.key === 'ArrowUp' ||
+        event.key === 'Enter' ||
+        event.key === ' '
+      ) {
         event.preventDefault();
         abrirMenu();
       }
@@ -215,48 +254,54 @@ export function Select({
         />
       </button>
 
-      <div
-        id={listboxId}
-        role="listbox"
-        aria-labelledby={id}
-        className={`absolute left-0 right-0 z-50 mt-1.5 bg-card border border-border rounded-xl shadow-lg p-1.5 max-h-60 overflow-y-auto overscroll-contain transition-all duration-150 origin-top ${
-          open
-            ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto'
-            : 'opacity-0 scale-95 -translate-y-1 pointer-events-none'
-        }`}
-      >
-        {listaOpciones.length === 0 ? (
-          <div className="px-3 py-2 text-xs text-muted-foreground">Sin opciones disponibles</div>
-        ) : (
-          listaOpciones.map((opt, idx) => {
-            const seleccionada = opt.value === valorActual;
-            const resaltada = idx === highlightedIndex;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                role="option"
-                aria-selected={seleccionada}
-                disabled={opt.disabled}
-                onMouseEnter={() => setHighlightedIndex(idx)}
-                onClick={() => seleccionarOpcion(opt)}
-                className={`w-full px-3 py-2 rounded-lg text-sm text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-                  opt.disabled
-                    ? 'opacity-40 cursor-not-allowed'
-                    : seleccionada
-                      ? 'bg-primary/10 text-primary font-semibold'
-                      : resaltada
-                        ? 'bg-muted text-foreground'
-                        : 'text-foreground hover:bg-muted'
-                }`}
-              >
-                <span className="truncate">{opt.label}</span>
-                {seleccionada && <Check className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />}
-              </button>
-            );
-          })
+      {open &&
+        createPortal(
+          <div
+            ref={listboxRef}
+            id={listboxId}
+            role="listbox"
+            aria-labelledby={id}
+            style={menuStyle}
+            className="z-[100] bg-card border border-border rounded-xl shadow-lg p-1.5 max-h-60 overflow-y-auto overscroll-contain"
+          >
+            {listaOpciones.length === 0 ? (
+              <div className="px-3 py-2 text-xs text-muted-foreground">
+                Sin opciones disponibles
+              </div>
+            ) : (
+              listaOpciones.map((opt, idx) => {
+                const seleccionada = opt.value === valorActual;
+                const resaltada = idx === highlightedIndex;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="option"
+                    aria-selected={seleccionada}
+                    disabled={opt.disabled}
+                    onMouseEnter={() => setHighlightedIndex(idx)}
+                    onClick={() => seleccionarOpcion(opt)}
+                    className={`w-full px-3 py-2 rounded-lg text-sm text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                      opt.disabled
+                        ? 'opacity-40 cursor-not-allowed'
+                        : seleccionada
+                          ? 'bg-primary/10 text-primary font-semibold'
+                          : resaltada
+                            ? 'bg-muted text-foreground'
+                            : 'text-foreground hover:bg-muted'
+                    }`}
+                  >
+                    <span className="truncate">{opt.label}</span>
+                    {seleccionada && (
+                      <Check className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+                    )}
+                  </button>
+                );
+              })
+            )}
+          </div>,
+          document.body,
         )}
-      </div>
 
       {error && (
         <p id={errorId} className="mt-1 text-xs text-destructive" role="alert">

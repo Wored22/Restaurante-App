@@ -20,7 +20,6 @@ export const orderItemSchema = z.object({
 export const orderSchema = z.object({
   id: z.number(),
   cliente: z.string(),
-  mesa: z.string().optional(),
   metodoPago: z.string(),
   items: z.array(orderItemSchema),
   total: z.number(),
@@ -36,7 +35,6 @@ export type Order = z.infer<typeof orderSchema>;
 
 export interface CreateOrderInput {
   cliente: string;
-  mesa?: string;
   metodoPago: string;
   items: OrderItem[];
 }
@@ -81,7 +79,6 @@ export const orderService = {
     const nuevaOrden: Order = {
       id: maxId + 1,
       cliente: input.cliente.trim() || 'Cliente',
-      mesa: input.mesa?.trim() || undefined,
       metodoPago: input.metodoPago,
       items: input.items.map((item) => ({ ...item })),
       total,
